@@ -4,7 +4,7 @@ Application de Machine Learning qui aide le service anti-fraude d'une banque à 
 
 | Lien | Adresse |
 | --- | --- |
-| Notebook Colab | [à compléter : lien de partage Colab] |
+| Notebook Colab | https://colab.research.google.com/drive/1iLJmpOYNv-8RUKb8MVewwI44y1O91w8X?usp=sharing |
 | Application Streamlit | https://ml-innovators-fraude.streamlit.app |
 | Dépôt GitHub | https://github.com/kallelfatma/ml-innovators-fraude |
 
