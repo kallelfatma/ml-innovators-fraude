@@ -1,8 +1,5 @@
-# Bibliothèques de l'application Streamlit, avec leurs versions.
-# IMPORTANT : remplacez ce fichier par le requirements.txt produit par le notebook (étape 14) :
-# scikit-learn, numpy et joblib doivent avoir EXACTEMENT les versions de Colab qui ont créé model.joblib.
 streamlit>=1.40,<2
-scikit-learn==1.9.1
-numpy==2.5.3
-pandas>=2.2,<4
-joblib==1.6.0
+scikit-learn==1.6.1
+numpy==2.4.6
+pandas==2.2.3
+joblib
