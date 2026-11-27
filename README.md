@@ -4,9 +4,9 @@ Application de Machine Learning qui aide le service anti-fraude d'une banque à 
 
 | Lien | Adresse |
 | --- | --- |
-| Notebook Colab | [à compléter] |
-| Application Streamlit | [à compléter : https://….streamlit.app] |
-| Dépôt GitHub | [à compléter] |
+| Notebook Colab | [à compléter : lien de partage Colab] |
+| Application Streamlit | https://ml-innovators-fraude.streamlit.app |
+| Dépôt GitHub | https://github.com/kallelfatma/ml-innovators-fraude |
 
 ## 1. Problème · cadrage
 
@@ -53,35 +53,46 @@ Six modèles du cours, chacun dans un `Pipeline` (préparation + modèle), compa
 - Déséquilibre traité dans l'entraînement seulement : `class_weight="balanced"` (régression logistique, arbre, forêt, SVM) ; sous-échantillon (toutes les fraudes + 20 000 normales) pour KNN et SVM, trop lents sur 180 000 lignes.
 - Critère de choix : meilleure **PR-AUC** en validation ; seuil de décision = meilleur F1 en validation.
 
-| Modèle | Accuracy | Précision | Rappel | F1 | PR-AUC | ROC-AUC |
-| --- | --- | --- | --- | --- | --- | --- |
-| Référence naïve | [x] | 0 | 0 | 0 | [x] | 0,5 |
-| Régression logistique | [x] | [x] | [x] | [x] | [x] | [x] |
-| KNN | [x] | [x] | [x] | [x] | [x] | [x] |
-| Arbre de décision | [x] | [x] | [x] | [x] | [x] | [x] |
-| Forêt aléatoire | [x] | [x] | [x] | [x] | [x] | [x] |
-| Naive Bayes | [x] | [x] | [x] | [x] | [x] | [x] |
-| SVM | [x] | [x] | [x] | [x] | [x] | [x] |
+| Modèle | Accuracy | Précision | Rappel | F1 | PR-AUC | ROC-AUC | Durée (s) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Référence naïve | 0,9983 | 0 | 0 | 0 | 0,0017 | 0,5000 | 0 |
+| Régression logistique | 0,9730 | 0,0528 | **0,8947** | 0,0998 | 0,8104 | **0,9775** | 1,6 |
+| KNN | 0,9993 | 0,7590 | 0,8289 | 0,7925 | 0,7515 | 0,9336 | 8,0 |
+| Arbre de décision | 0,9855 | 0,0901 | 0,8421 | 0,1628 | 0,3457 | 0,8917 | 11,2 |
+| **Forêt aléatoire** | **0,9996** | **0,9130** | 0,8289 | **0,8690** | **0,8730** | 0,9520 | 126,7 |
+| Naive Bayes | 0,9790 | 0,0654 | 0,8684 | 0,1217 | 0,0976 | 0,9487 | 0,9 |
+| SVM | 0,9970 | 0,3152 | 0,6842 | 0,4315 | 0,3914 | 0,9599 | 20,4 |
 
-*(Le notebook affiche ce tableau déjà au format Markdown, dernière cellule.)*
+*Validation : ≈ 45 400 transactions dont 76 fraudes ; mesures au seuil 0,5. En gras : la meilleure valeur de chaque colonne.*
 
-**Modèle retenu** : [nom], seuil [x]. **Pourquoi** : [meilleure PR-AUC ; comparaison avec les autres, ex. Naive Bayes trouve beaucoup de fraudes mais avec trop de fausses alertes].
+**Lecture du tableau**
+- Toutes les accuracies sont entre 97 % et 99,96 %, la référence naïve comprise (99,83 %) : l'accuracy ne permet pas de les départager.
+- La **régression logistique** (pondérée) trouve le plus de fraudes (rappel 0,89), mais seulement 5 % de ses alertes sont justes : sur 100 transactions bloquées, environ 95 seraient des clients honnêtes.
+- **Naive Bayes** et l'**arbre de décision** ont le même défaut : bon rappel (0,87 et 0,84), précision très faible (7 % et 9 %). Naive Bayes, meilleur modèle du TP bancaire grâce à son rappel, a ici la deuxième plus mauvaise PR-AUC (0,10).
+- Le **KNN** est un bon compromis (F1 0,79) alors qu'il n'a vu qu'un sous-échantillon ; le **SVM** est moins bon (F1 0,43).
+- La **forêt aléatoire** a la meilleure précision (0,91), le meilleur F1 (0,87) et la meilleure PR-AUC (0,87), avec le même rappel que le KNN (0,83). Elle est la plus lente à entraîner (≈ 2 min), ce qui ne gêne pas l'application : la prédiction d'une transaction est immédiate.
+
+**Modèle retenu : Forêt aléatoire, seuil 0,59.** Elle a la meilleure PR-AUC en validation (0,873) : c'est elle qui sépare le mieux les fraudes des transactions normales, et elle trouve 83 % des fraudes avec très peu de fausses alertes. Le seuil 0,59 (au lieu de 0,5) donne le meilleur F1 sur la validation.
 
 ## 4. Évaluation et application (J3)
 
-| Mesure sur le test | Référence naïve | Modèle retenu |
+| Mesure sur le test | Référence naïve | Forêt aléatoire (seuil 0,59) |
 | --- | --- | --- |
-| Précision | 0 | [x] |
-| Rappel | 0 | [x] |
-| F1 | 0 | [x] |
-| PR-AUC | [x] | [x] |
+| Accuracy | 0,998 | 0,9995 |
+| Précision | 0 | 0,986 |
+| Rappel | 0 | 0,726 |
+| F1 | 0 | 0,836 |
+| PR-AUC | 0,002 | 0,816 |
+| ROC-AUC | 0,5 | 0,950 |
 
-Matrice de confusion : [VP] fraudes détectées, [FN] ratées, [FP] fausses alertes, [VN] normales bien classées.
+**Matrice de confusion (test, 56 746 transactions)** : 69 fraudes détectées, 26 fraudes ratées, 1 fausse alerte, 56 650 transactions normales bien classées.
 
-**Erreurs** : [où et pourquoi le modèle se trompe, étape 13 du notebook].
+**Lecture** : le modèle retrouve 69 des 95 fraudes du test (72,6 %) et presque toutes ses alertes sont justes (98,6 %) : une seule transaction honnête est bloquée à tort. La référence naïve a une accuracy presque identique (99,8 %) mais ne trouve aucune fraude : l'accuracy ne permet pas de juger un modèle ici.
 
-**Application** : `app.py` charge `model.joblib` (pipeline complet + seuil) et `model_info.json`.
-- Onglet « Analyser une transaction » : exemples pré-remplis ou saisie libre du montant et de `V1`…`V28`, bouton **Prédire**, probabilité de fraude et décision en couleur.
+**Erreurs** : les 26 fraudes ratées ressemblent à des transactions normales (valeurs de `V14` et `V17` moins extrêmes que celles des fraudes détectées). Baisser le seuil en attraperait davantage, mais au prix de plus de fausses alertes. Causes : peu d'exemples de fraude pour apprendre (≈ 378), variables anonymisées, données de deux jours seulement.
+
+**Application** : https://ml-innovators-fraude.streamlit.app
+- Onglet « Analyser une transaction » : exemples pré-remplis (transaction normale, fraude détectée, fraude ratée) ou saisie libre du montant et de `V1`…`V28`, bouton **Prédire**, probabilité de fraude et décision en couleur.
 - Onglet « Analyser un fichier CSV » : plusieurs transactions d'un coup, contrôle des colonnes et des valeurs, résultats téléchargeables.
 - Seuil d'alerte réglable dans la barre latérale ; messages clairs si un fichier manque, si les versions diffèrent ou si les données sont invalides.
 
@@ -117,8 +128,8 @@ ml-innovators-fraude/
 ├── requirements.txt                        # bibliothèques et versions (créé par le notebook)
 ├── README.md                               # ce fichier
 ├── Projet_Fraude_CB_ML_Innovators.ipynb    # notebook Colab exécuté, avec ses sorties
-├── JOURNAL_IA.md                           # journal d'utilisation de l'IA
-└── .gitignore                              # exclut creditcard.csv (150 Mo, trop gros pour GitHub)
+└── JOURNAL_IA.md                           # journal d'utilisation de l'IA
+(creditcard.csv n'est pas dans le dépôt : 150 Mo, trop gros pour GitHub)
 ```
 
 ## 8. Installation et lancement en local
@@ -140,7 +151,7 @@ Pour réentraîner le modèle : ouvrir le notebook dans Colab, *Exécution → T
 1. **GitHub** : *New repository* → nom `ml-innovators-fraude`, **Public** → *uploading an existing file* → glisser `app.py`, `model.joblib`, `model_info.json`, `requirements.txt`, `README.md`, le notebook, `JOURNAL_IA.md` → *Commit changes*. Vérifier que tout est **à la racine**. Ne pas envoyer `creditcard.csv`.
 2. **Streamlit** : https://share.streamlit.io → *Continue with GitHub* → *Create app* → *Yup, I have an app*.
 3. Repository `votre-compte/ml-innovators-fraude`, Branch `main`, Main file path `app.py`.
-4. *Advanced settings* → **Python** = version de Colab → *Save* → *Deploy* (1 à 3 minutes).
+4. *Advanced settings* → **Python** = version de Colab (3.13) → *Save* → *Deploy* (1 à 3 minutes).
 5. Tester les exemples « Transaction normale » et « Fraude détectée par le modèle », puis copier l'adresse `https://….streamlit.app` en haut de ce README.
 
 | Problème | Cause probable | Correction |
@@ -157,5 +168,6 @@ Pour réentraîner le modèle : ouvrir le notebook dans Colab, *Exécution → T
 - Tous les fichiers sont lus par des chemins relatifs à `app.py` : ils doivent être à la racine du dépôt.
 - Aucune donnée personnelle, clé d'API ni mot de passe dans le dépôt.
 - `model.joblib` est compressé ; le notebook affiche sa taille et prévient au-delà de 25 Mo.
-- Les versions de scikit-learn, numpy et joblib sont figées à celles de l'entraînement.
+- Les versions de scikit-learn (1.6.1), numpy (2.4.6) et pandas (2.2.3) sont figées à celles de l'entraînement dans Colab (Python 3.13).
+- Application testée en ligne : « Transaction normale » → 0,0 %, laisser passer ; « Fraude détectée par le modèle » → 94,0 %, bloquer.
 - L'application n'écrit aucun fichier et n'utilise aucune base de données.
